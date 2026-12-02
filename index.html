@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartKasir - POS UMKM</title>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7f5;color:#202b28}
+[x-cloak]{display:none!important}
+header{background:white;padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;position:sticky;top:0;z-index:5}
+.logo{width:60px;height:60px;background:#176b58;color:white;border-radius:17px;display:grid;place-items:center;font-size:27px;font-weight:bold}
+.brand{flex:1}.brand h2{font-size:21px}.brand p{color:#888;font-size:14px;margin-top:5px}
+button{border:0;cursor:pointer;font-weight:bold;border-radius:12px}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:15px;outline:none}
+.search{padding:15px;background:#f7faf9;border-radius:15px;border:1px solid #e4eae7;margin:0 16px 15px}
+.container{max-width:1000px;margin:auto;padding:20px 16px 130px}
+.judul{margin:15px 0 25px}.judul small{color:#176b58;font-weight:bold;letter-spacing:2px}.judul h1{font-size:27px;margin:8px 0}.judul p{color:#888;font-size:14px}
+.statistik{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:35px}
+.stat{background:white;padding:18px 14px;border-radius:20px;border:1px solid #e7eeea;box-shadow:0 3px 10px #00000008}
+.stat p{font-size:12px;color:#888}.stat h2{font-size:20px;margin:10px 0 5px}.stat small{color:#888;font-size:12px}
+.judul-produk{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.judul-produk p{color:#888;font-size:13px;margin-top:5px}
+.kategori{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.kategori button{padding:14px 22px;border-radius:30px;background:white;border:1px solid #e5eae7;color:#59645e;min-height:48px}
+.kategori button.aktif{background:#176b58;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.produk{background:white;border-radius:19px;overflow:hidden;border:1px solid #e8eeeb;box-shadow:0 4px 12px #00000008}
+.produk img{width:100%;height:145px;object-fit:cover;background:#e5f0eb;display:block}
+.info{padding:13px}.info small{color:#888;font-size:12px}.info h3{font-size:15px;margin:9px 0;min-height:35px}
+.bawah{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:12px}
+.harga{color:#176b58;font-weight:bold}.stok{font-size:12px;color:#888;margin-top:5px}
+.tambah{width:48px;height:48px;background:#e5f3ec;color:#176b58;font-size:24px;flex-shrink:0}
+.detail{background:none;color:#176b58;padding:12px 0;min-height:48px;font-size:13px}
+.footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 -3px 15px #00000012;z-index:10}
+.footer small{color:#888;font-size:12px}.footer h3{font-size:17px;margin-top:5px}
+.bayar{background:#ffbd35;color:#392900;padding:18px 20px;font-size:14px}.bayar:disabled{opacity:.5;cursor:not-allowed}
+.btn{background:#176b58;color:white;padding:15px;width:100%;margin-top:15px}.btn-kuning{background:#ffbd35;color:#382900}
+.modal-bg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:15px;z-index:20}
+.modal{background:white;width:100%;max-width:430px;max-height:90vh;overflow:auto;padding:20px;border-radius:20px}
+.modal img{width:100%;height:190px;object-fit:cover;border-radius:13px;margin:15px 0}
+.modal-head{display:flex;justify-content:space-between;align-items:center}.tutup{background:#eee;padding:10px 14px}
+.login-area{min-height:100vh;background:#eaf3ef;display:grid;place-items:center;padding:20px}
+.login-box{background:white;width:100%;max-width:400px;padding:25px;border-radius:20px;box-shadow:0 5px 20px #0001}
+.login-box h1{margin:20px 0 8px}.login-box p{color:#888;font-size:13px}
+.form{margin-top:17px}.form label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
+.ganti{background:none;color:#176b58;margin-top:15px;padding:10px;width:100%}
+.admin-box{background:white;padding:20px;border-radius:18px;margin-bottom:18px;border:1px solid #e7eeea}
+.admin-box h3{margin-bottom:15px}
+.admin-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid #eee;font-size:14px}
+.admin-item:last-child{border-bottom:0}.admin-item small{color:#888}
+.admin-actions{display:flex;align-items:center;gap:7px}
+.admin-actions button{background:#e5f3ec;color:#176b58;width:40px;height:40px;font-size:18px}
+.admin-actions .kurang{background:#fff0e9;color:#c45b36}
+.info-toko{background:#fff7e3;padding:15px;border-radius:13px;font-size:13px;line-height:1.7;color:#806b35;margin-top:15px}
+.keranjang-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eee;gap:10px}
+.jumlah{display:flex;align-items:center;gap:8px}.jumlah button{width:35px;height:35px;background:#e5f3ec;color:#176b58;font-size:18px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}.produk img{height:170px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:420px){.stat{padding:14px 10px}.stat h2{font-size:17px}.footer{padding:12px}.bayar{padding:16px 12px;font-size:12px}}
+</style>
+</head>
+<body>
+<div x-data="kasir()" x-init="init()" x-cloak>
+<section class="login-area" x-show="!login">
+<div class="login-box">
+<div class="logo">S</div>
+<h1 x-text="mode==='login'?'Selamat Datang!':'Daftar Akun'"></h1>
+<p>SmartKasir - Point of Sale UMKM</p>
+<form @submit.prevent="masuk()">
+<div class="form" x-show="mode==='register'"><label>Nama Lengkap</label><input x-model="nama" placeholder="Nama lengkap" required></div>
+<div class="form"><label>Nama Pengguna</label><input x-model="username" placeholder="Masukkan nama pengguna" required></div>
+<div class="form"><label>Password</label><input type="password" x-model="password" placeholder="Masukkan password" required></div>
+<div class="form" x-show="mode==='login'"><label>Masuk Sebagai</label><select x-model="rolePilihan"><option value="user">Pengguna / Kasir</option><option value="admin">Administrator</option></select></div>
+<button class="btn" type="submit" x-text="mode==='login'?'LOGIN SEKARANG':'DAFTAR SEKARANG'"></button>
+</form>
+<button class="ganti" @click="mode=mode==='login'?'register':'login'" x-text="mode==='login'?'Belum punya akun? Daftar':'Sudah punya akun? Login'"></button>
+</div>
+</section>
+
+<div x-show="login">
+<header>
+<div class="logo">S</div>
+<div class="brand"><h2>SmartKasir</h2><p>Point of Sale UMKM</p></div>
+<div style="background:#e5f3ec;color:#176b58;border-radius:50%;width:45px;height:45px;display:grid;place-items:center;font-weight:bold" x-text="namaUser.charAt(0).toUpperCase()"></div>
+<button style="padding:15px;background:white;border:1px solid #ddd" @click="keluar()">Keluar</button>
+</header>
+<div class="search" x-show="role==='user'"><input x-model="cari" placeholder="⌕   Cari nama produk..."></div>
+<main class="container">
+<section x-show="role==='user'">
+<div class="judul"><small>DASHBOARD KASIR</small><h1>Halo, <span x-text="namaUser"></span>!</h1><p>Pilih produk untuk memulai transaksi hari ini.</p></div>
+<div class="statistik">
+<div class="stat"><p>Produk tersedia</p><h2 x-text="produk.length"></h2><small>Jenis barang</small></div>
+<div class="stat"><p>Item di keranjang</p><h2 x-text="totalItem"></h2><small>Total kuantitas</small></div>
+<div class="stat"><p>Total belanja</p><h2 x-text="rupiah(totalHarga)"></h2><small>Belum dibayar</small></div>
+</div>
+<div class="judul-produk"><div><h1 style="font-size:25px">Daftar Produk</h1><p>Pilih produk atau buka detailnya.</p></div><span style="color:#888;font-size:13px" x-text="hasilProduk.length+' produk'"></span></div>
+<div class="kategori"><template x-for="k in kategori" :key="k"><button :class="filter===k?'aktif':''" @click="filter=k" x-text="k"></button></template></div>
+<div class="grid">
+<template x-for="p in hasilProduk" :key="p.id">
+<div class="produk">
+<img :src="p.gambar" :alt="p.nama" @error="$event.target.onerror=null;$event.target.src=fallback">
+<div class="info"><small x-text="p.kategori"></small><h3 x-text="p.nama"></h3>
+<div class="bawah"><div><div class="harga" x-text="rupiah(p.harga)"></div><div class="stok" x-text="'Stok: '+p.stok"></div></div>
+<button class="tambah" :disabled="p.stok<=0" @click="tambah(p)">+</button></div>
+<button class="detail" @click="detail=p">Lihat detail produk →</button>
+</div></div>
+</template>
+</div>
+<p x-show="hasilProduk.length===0" style="padding:25px;text-align:center">Produk tidak ditemukan.</p>
+</section>
+
+<section x-show="role==='admin'">
+<div class="judul"><small>DASHBOARD ADMIN</small><h1>Halo, Admin!</h1><p>Selamat datang di halaman administrator SmartKasir.</p></div>
+<div class="statistik">
+<div class="stat"><p>Total Produk</p><h2 x-text="produk.length"></h2><small>Jenis barang</small></div>
+<div class="stat"><p>Total Stok</p><h2 x-text="produk.reduce((a,b)=>a+b.stok,0)"></h2><small>Seluruh barang</small></div>
+<div class="stat"><p>Total Kategori</p><h2 x-text="kategori.length-1"></h2><small>Kategori produk</small></div>
+</div>
+<div class="admin-box">
+<h3>Manajemen Stok Produk</h3>
+<p style="font-size:13px;color:#888;margin-bottom:12px">Admin dapat melihat dan mengubah jumlah stok barang.</p>
+<template x-for="p in produk" :key="p.id">
+<div class="admin-item">
+<div><strong x-text="p.nama"></strong><br><small x-text="p.kategori"></small><br><small x-text="rupiah(p.harga)"></small></div>
+<div class="admin-actions"><button class="kurang" @click="ubahStok(p,-1)">−</button><strong x-text="p.stok"></strong><button @click="ubahStok(p,1)">+</button></div>
+</div>
+</template>
+</div>
+<div class="admin-box">
+<h3>Informasi Toko</h3>
+<div class="admin-item"><span>Nama Toko</span><strong>SmartKasir UMKM</strong></div>
+<div class="admin-item"><span>Jenis Aplikasi</span><strong>Point of Sale</strong></div>
+<div class="admin-item"><span>Kategori</span><strong x-text="kategori.length-1"></strong></div>
+<div class="admin-item"><span>Status Sistem</span><strong style="color:#176b58">Aktif</strong></div>
+<div class="info-toko">Dashboard admin ini menampilkan data produk dan stok secara langsung. Perubahan stok akan tersimpan di browser.</div>
+</div>
+</section>
+</main>
+
+<footer class="footer" x-show="role==='user'">
+<div><small>Total item</small><h3 x-text="totalItem+' item'"></h3></div>
+<div><small>Total harga</small><h3 x-text="rupiah(totalHarga)"></h3></div>
+<button class="bayar" :disabled="totalItem===0" @click="keranjang=true">Bayar Sekarang →</button>
+</footer>
+</div>
+
+<div class="modal-bg" x-show="detail" @click.self="detail=null">
+<div class="modal" x-show="detail">
+<div class="modal-head"><h2>Detail Produk</h2><button class="tutup" @click="detail=null">✕</button></div>
+<img :src="detail.gambar" :alt="detail.nama" @error="$event.target.onerror=null;$event.target.src=fallback">
+<h2 x-text="detail.nama"></h2><p style="color:#888;margin:8px 0" x-text="detail.kategori"></p>
+<h3 class="harga" style="margin:12px 0" x-text="rupiah(detail.harga)"></h3>
+<p x-text="detail.deskripsi"></p><p style="margin-top:15px">Stok tersedia: <strong x-text="detail.stok"></strong></p>
+<button class="btn" :disabled="detail.stok<=0" @click="tambah(detail);detail=null">Tambah ke Keranjang</button>
+</div></div>
+
+<div class="modal-bg" x-show="keranjang" @click.self="keranjang=false">
+<div class="modal">
+<div class="modal-head"><h2>Keranjang Belanja</h2><button class="tutup" @click="keranjang=false">✕</button></div>
+<template x-for="item in cart" :key="item.id">
+<div class="keranjang-item">
+<div><strong x-text="item.nama"></strong><p class="harga" x-text="rupiah(item.harga)"></p></div>
+<div class="jumlah"><button @click="ubahJumlah(item.id,-1)">−</button><strong x-text="item.qty"></strong><button @click="ubahJumlah(item.id,1)">+</button></div>
+</div></template>
+<p x-show="cart.length===0" style="padding:20px 0">Keranjang masih kosong.</p>
+<div style="display:flex;justify-content:space-between;margin:20px 0"><strong>Total Pembayaran</strong><strong class="harga" x-text="rupiah(totalHarga)"></strong></div>
+<button class="btn" :disabled="totalItem===0" @click="bayar()">Konfirmasi Pembayaran</button>
+<button class="btn btn-kuning" @click="keranjang=false">Lanjut Belanja</button>
+</div></div>
+
+<div class="modal-bg" x-show="sukses">
+<div class="modal" style="text-align:center">
+<h1 style="color:#176b58;font-size:55px">✓</h1><h2>Pembayaran Berhasil!</h2>
+<p style="color:#888;margin:12px 0">Terima kasih telah berbelanja.</p>
+<div class="admin-box">
+<p>Nomor Transaksi</p><strong x-text="nomor"></strong>
+<p style="margin-top:15px">Total Item</p><strong x-text="itemTerakhir+' item'"></strong>
+<p style="margin-top:15px">Total Pembayaran</p><h2 class="harga" x-text="rupiah(totalTerakhir)"></h2>
+</div>
+<button class="btn" @click="sukses=false">Selesai</button>
+</div></div>
+</div>
+
+<script>
+function kasir(){
+return{
+login:false,mode:'login',nama:'',username:'',password:'',
+namaUser:'Pengguna',role:'user',rolePilihan:'user',
+cari:'',filter:'Semua',detail:null,keranjang:false,sukses:false,
+cart:[],nomor:'',itemTerakhir:0,totalTerakhir:0,
+kategori:['Semua','Makanan','Minuman','Kebutuhan','Aksesori'],
+fallback:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#e5f3ec"/><text x="50%" y="46%" font-size="65" text-anchor="middle" fill="#176b58">S</text><text x="50%" y="65%" font-size="28" text-anchor="middle" fill="#176b58">SmartKasir</text></svg>'),
+produk:[
+{id:1,nama:'Kopi Susu Gula Aren',kategori:'Minuman',harga:15000,stok:35,gambar:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700&auto=format&fit=crop&q=80',deskripsi:'Kopi susu dengan perpaduan espresso, susu segar dan gula aren.'},
+{id:2,nama:'Roti Cokelat',kategori:'Makanan',harga:12000,stok:24,gambar:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&auto=format&fit=crop&q=80',deskripsi:'Roti lembut dengan isian cokelat yang nikmat.'},
+{id:3,nama:'Keripik Pisang',kategori:'Makanan',harga:10000,stok:42,gambar:'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=700&auto=format&fit=crop&q=80',deskripsi:'Keripik renyah untuk camilan sehari-hari.'},
+{id:4,nama:'Teh Lemon',kategori:'Minuman',harga:8000,stok:30,gambar:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700&auto=format&fit=crop&q=80',deskripsi:'Minuman teh lemon yang menyegarkan.'},
+{id:5,nama:'Tas Kanvas',kategori:'Aksesori',harga:35000,stok:15,gambar:'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=700&auto=format&fit=crop&q=80',deskripsi:'Tas kanvas untuk aktivitas sehari-hari.'},
+{id:6,nama:'Sabun Herbal',kategori:'Kebutuhan',harga:14000,stok:28,gambar:'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=700&auto=format&fit=crop&q=80',deskripsi:'Sabun herbal untuk kebutuhan kebersihan.'}
+],
+init(){
+let simpan=localStorage.getItem('smartkasir_stok');
+if(simpan){try{let data=JSON.parse(simpan);this.produk.forEach(p=>{let lama=data.find(x=>x.id===p.id);if(lama)p.stok=lama.stok;});}catch(e){}}
+},
+simpanStok(){
+localStorage.setItem('smartkasir_stok',JSON.stringify(this.produk.map(p=>({id:p.id,stok:p.stok}))));
+},
+get hasilProduk(){
+return this.produk.filter(p=>(this.filter==='Semua'||p.kategori===this.filter)&&p.nama.toLowerCase().includes(this.cari.toLowerCase()));
+},
+get totalItem(){return this.cart.reduce((a,b)=>a+b.qty,0);},
+get totalHarga(){return this.cart.reduce((a,b)=>a+b.harga*b.qty,0);},
+rupiah(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);},
+masuk(){
+if(!this.username.trim()||!this.password.trim()){alert('Isi nama pengguna dan password!');return;}
+if(this.mode==='register'){if(!this.nama.trim()){alert('Masukkan nama lengkap!');return;}this.namaUser=this.nama.trim();this.role='user';}
+else{this.role=this.rolePilihan;this.namaUser=this.username.trim();}
+this.login=true;this.cart=[];
+},
+keluar(){this.login=false;this.cart=[];this.password='';this.username='';this.cari='';this.filter='Semua';},
+tambah(p){
+let item=this.cart.find(i=>i.id===p.id);
+if(p.stok<=0){alert('Stok produk habis!');return;}
+if(item){if(item.qty>=p.stok){alert('Jumlah melebihi stok tersedia!');return;}item.qty++;}
+else{this.cart.push({...p,qty:1});}
+},
+ubahJumlah(id,n){
+let item=this.cart.find(i=>i.id===id);if(!item)return;
+let p=this.produk.find(x=>x.id===id);
+if(n>0&&item.qty>=p.stok){alert('Stok tidak mencukupi!');return;}
+item.qty+=n;if(item.qty<=0)this.cart=this.cart.filter(i=>i.id!==id);
+},
+ubahStok(p,n){
+if(n<0&&p.stok<=0){alert('Stok sudah kosong!');return;}
+p.stok+=n;this.simpanStok();
+},
+bayar(){
+if(this.totalItem===0)return;
+this.itemTerakhir=this.totalItem;this.totalTerakhir=this.totalHarga;
+this.cart.forEach(item=>{let p=this.produk.find(x=>x.id===item.id);if(p)p.stok-=item.qty;});
+this.simpanStok();
+this.nomor='SK-'+Date.now().toString().slice(-7);
+this.cart=[];this.keranjang=false;this.sukses=true;
+}
+}
+}
+</script>
+</body>
+</html>
